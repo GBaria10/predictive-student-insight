@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,14 +6,23 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { submitStudentPrediction, logoutFaculty } from "@/services/api";
+import { useAuth } from "@/contexts/AuthContext";
+import { UserHeader } from "@/components/UserHeader";
+import { submitStudentPrediction } from "@/services/api";
 import { StudentFormData } from "@/types/student";
-import { Loader2, LogOut, TrendingUp } from "lucide-react";
+import { Loader2, TrendingUp } from "lucide-react";
 
 const StudentForm = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { isAuthenticated } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate("/");
+    }
+  }, [isAuthenticated, navigate]);
   
   const [formData, setFormData] = useState<StudentFormData>({
     studentName: "",
@@ -60,35 +69,24 @@ const StudentForm = () => {
     }
   };
 
-  const handleLogout = () => {
-    logoutFaculty();
-    toast({
-      title: "Logged out successfully",
-    });
-    navigate("/");
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted">
-      <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-10">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-primary" />
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted p-4 md:p-8 relative">
+      <UserHeader />
+      
+      <div className="container mx-auto max-w-4xl">
+        <div className="mb-8 text-center">
+          <div className="inline-flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+              <TrendingUp className="w-6 h-6 text-primary" />
             </div>
-            <div>
-              <h1 className="text-xl font-semibold">Performance Forecasting</h1>
-              <p className="text-sm text-muted-foreground">Faculty Dashboard</p>
+            <div className="text-left">
+              <h1 className="text-3xl font-bold">Performance Forecasting</h1>
+              <p className="text-muted-foreground">Faculty Dashboard</p>
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={handleLogout}>
-            <LogOut className="w-4 h-4 mr-2" />
-            Logout
-          </Button>
         </div>
-      </header>
 
-      <main className="container mx-auto px-4 py-8 max-w-4xl">
+        <main>
         <Card className="shadow-lg">
           <CardHeader>
             <CardTitle className="text-2xl">Student Data Input Form</CardTitle>
@@ -299,6 +297,7 @@ const StudentForm = () => {
           </CardContent>
         </Card>
       </main>
+      </div>
     </div>
   );
 };
