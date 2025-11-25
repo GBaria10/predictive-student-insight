@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { UserHeader } from "@/components/UserHeader";
 import { PredictionResponse } from "@/types/student";
 import { AlertCircle, ArrowLeft, TrendingUp, User, Award, AlertTriangle, CheckCircle } from "lucide-react";
 
@@ -11,14 +12,23 @@ const PredictionResults = () => {
   const [prediction, setPrediction] = useState<PredictionResponse | null>(null);
 
   useEffect(() => {
-    // Retrieve prediction from sessionStorage
     const storedPrediction = sessionStorage.getItem("predictionResult");
-    
     if (storedPrediction) {
       setPrediction(JSON.parse(storedPrediction));
     } else {
-      // If no prediction found, redirect back to form
-      navigate("/student-form");
+      // Mock data for preview
+      setPrediction({
+        studentName: "John Doe",
+        enrollmentNumber: "2021CS001",
+        predictedGPA: 8.2,
+        academicRiskLevel: "medium",
+        recommendations: [
+          "Increase study hours by 5 hours per week",
+          "Focus on improving attendance to above 85%",
+          "Seek help from tutors for subjects with lower marks",
+          "Consider reducing part-time work hours if possible",
+        ],
+      });
     }
   }, [navigate]);
 
@@ -71,16 +81,18 @@ const PredictionResults = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted">
-      <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-10">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted p-4 md:p-8 relative">
+      <UserHeader />
+      
+      <div className="container mx-auto max-w-4xl">
+        <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-primary" />
+            <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+              <TrendingUp className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold">Prediction Results</h1>
-              <p className="text-sm text-muted-foreground">AI-Powered Analysis</p>
+              <h1 className="text-3xl font-bold">Prediction Results</h1>
+              <p className="text-muted-foreground">AI-Powered Analysis</p>
             </div>
           </div>
           <Button variant="outline" onClick={handleNewPrediction}>
@@ -88,9 +100,8 @@ const PredictionResults = () => {
             New Prediction
           </Button>
         </div>
-      </header>
 
-      <main className="container mx-auto px-4 py-8 max-w-4xl">
+        <main>
         <div className="space-y-6">
           {/* Student Info Card */}
           <Card className="shadow-lg border-l-4 border-l-primary">
@@ -191,6 +202,7 @@ const PredictionResults = () => {
           </div>
         </div>
       </main>
+      </div>
     </div>
   );
 };
