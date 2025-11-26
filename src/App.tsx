@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,27 +9,48 @@ import Login from "./pages/Login";
 import StudentForm from "./pages/StudentForm";
 import PredictionResults from "./pages/PredictionResults";
 import NotFound from "./pages/NotFound";
+import API_BASE_URL from "./config/apiConfig";
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <AuthProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Login />} />
-            <Route path="/student-form" element={<StudentForm />} />
-            <Route path="/prediction-results" element={<PredictionResults />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+const App = () => {
+  const [data, setData] = useState(null);
+
+  useEffect(() => {
+    // Fetch data from the backend
+    fetch(`${API_BASE_URL}/api/students`)
+      .then((response) => response.json())
+      .then((data) => setData(data))
+      .catch((error) => console.error("Error fetching data:", error));
+  }, []);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <AuthProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Login />} />
+              <Route path="/student-form" element={<StudentForm />} />
+              <Route path="/prediction-results" element={<PredictionResults />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+          <div>
+            <h1>Student Performance Forecasting</h1>
+            {data ? (
+              <pre>{JSON.stringify(data, null, 2)}</pre>
+            ) : (
+              <p>Loading data...</p>
+            )}
+          </div>
+        </AuthProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;
